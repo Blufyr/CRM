@@ -1,0 +1,483 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);background:var(--color-background-tertiary);min-height:700px}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.logo{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.logo span{color:#0C447C}
+.biz-selector{display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 10px;cursor:pointer;font-size:13px;color:var(--color-text-primary)}
+.biz-dot{width:8px;height:8px;border-radius:50%}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.avatar-sm{width:30px;height:30px;border-radius:50%;background:#B5D4F4;color:#0C447C;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.sidenav{width:200px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:12px 0;flex-shrink:0}
+.nav-section{font-size:10px;font-weight:500;letter-spacing:.08em;color:var(--color-text-tertiary);padding:14px 16px 6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border-left:2px solid transparent;transition:all .12s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-info);color:#0C447C;border-left-color:#185FA5}
+.nav-item i{font-size:16px}
+.layout{display:flex;height:calc(100% - 52px)}
+.main{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.page{display:none;flex-direction:column;gap:14px}
+.page.active{display:flex}
+.pg-header{display:flex;align-items:center;justify-content:space-between}
+.pg-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.pg-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px;min-width:0}
+.stat-lbl{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-num{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-delta{font-size:11px;margin-top:3px}
+.delta-up{color:#27500A}
+.delta-dn{color:#A32D2D}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);transition:background .12s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#185FA5;color:white;border-color:#185FA5}
+.btn-primary:hover{background:#0C447C}
+.btn-sm{padding:4px 9px;font-size:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.tbl th{text-align:left;font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:6px 10px;border-bottom:0.5px solid var(--color-border-tertiary);text-transform:uppercase;letter-spacing:.05em;background:var(--color-background-secondary)}
+.tbl td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:500;white-space:nowrap}
+.b-green{background:#EAF3DE;color:#27500A}
+.b-blue{background:#E6F1FB;color:#0C447C}
+.b-amber{background:#FAEEDA;color:#633806}
+.b-gray{background:#F1EFE8;color:#444441}
+.b-red{background:#FCEBEB;color:#791F1F}
+.b-teal{background:#E1F5EE;color:#085041}
+.avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.form-input{font-size:13px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-input:focus{outline:none;border-color:#185FA5}
+.split-tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:0}
+.split-tab{padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary);transition:all .12s}
+.split-tab.active{border-bottom-color:#185FA5;color:#185FA5}
+.split-tab:hover:not(.active){color:var(--color-text-primary)}
+.split-body{display:none}
+.split-body.active{display:block}
+.upload-zone{border:1px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:28px;text-align:center;cursor:pointer;transition:background .12s}
+.upload-zone:hover{background:var(--color-background-secondary)}
+.upload-icon{font-size:28px;color:var(--color-text-tertiary);margin-bottom:8px}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.funnel-row{display:flex;align-items:center;gap:10px}
+.funnel-label{font-size:12px;color:var(--color-text-secondary);width:90px;text-align:right;flex-shrink:0}
+.funnel-bar-wrap{flex:1;background:var(--color-background-secondary);border-radius:999px;height:18px;overflow:hidden}
+.funnel-bar{height:100%;border-radius:999px;display:flex;align-items:center;padding-left:8px}
+.funnel-count{font-size:11px;font-weight:500;white-space:nowrap}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 10px;flex:1}
+.search-bar input{border:none;background:transparent;outline:none;font-size:13px;color:var(--color-text-primary);width:100%}
+.prog-bar{background:var(--color-background-secondary);border-radius:999px;height:6px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:999px;background:#185FA5}
+.team-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.team-row:last-child{border-bottom:none}
+.step-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.step-row:last-child{border-bottom:none}
+.step-num{width:22px;height:22px;border-radius:50%;background:#E6F1FB;color:#0C447C;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-done{background:#EAF3DE;color:#27500A}
+.notify-dot{width:8px;height:8px;border-radius:50%;background:#E24B4A;flex-shrink:0}
+</style>
+
+<h2 class="sr-only">TradeNow admin CRM — clients, leads, metrics, and team management</h2>
+
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo">Trade<span>Now</span> <span style="font-weight:400;color:var(--color-text-tertiary);font-size:13px">/ Admin</span></div>
+      <div class="biz-selector" onclick="toggleBiz(this)">
+        <div class="biz-dot" id="biz-dot" style="background:#185FA5"></div>
+        <span id="biz-name">TradeNow Atlanta</span>
+        <i class="ti ti-chevron-down" style="font-size:13px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-sm"><i class="ti ti-bell" aria-hidden="true"></i></button>
+      <div class="avatar-sm">YO</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidenav">
+      <div class="nav-section">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+      <div class="nav-item" onclick="showPage('metrics',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Metrics</div>
+      <div class="nav-section">Clients</div>
+      <div class="nav-item" onclick="showPage('clients',this)"><i class="ti ti-users" aria-hidden="true"></i> All clients</div>
+      <div class="nav-item" onclick="showPage('onboard',this)"><i class="ti ti-user-plus" aria-hidden="true"></i> Onboarding</div>
+      <div class="nav-item" onclick="showPage('leads',this)"><i class="ti ti-target" aria-hidden="true"></i> Leads</div>
+      <div class="nav-section">Team</div>
+      <div class="nav-item" onclick="showPage('team',this)"><i class="ti ti-shield-check" aria-hidden="true"></i> Team members</div>
+      <div class="nav-item" onclick="showPage('settings',this)"><i class="ti ti-settings" aria-hidden="true"></i> Settings</div>
+    </div>
+
+    <div class="main">
+
+      <div id="page-dashboard" class="page active">
+        <div class="pg-header">
+          <div><div class="pg-title">Dashboard</div><div class="pg-sub">TradeNow Atlanta · June 2026</div></div>
+          <button class="btn btn-primary btn-sm" onclick="showPage('onboard',document.querySelector('[onclick*=onboard]'))"><i class="ti ti-plus" aria-hidden="true"></i> Add client</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-lbl">Active clients</div><div class="stat-num">124</div><div class="stat-delta delta-up"><i class="ti ti-arrow-up" style="font-size:11px" aria-hidden="true"></i> +12 this month</div></div>
+          <div class="stat-card"><div class="stat-lbl">Pipeline leads</div><div class="stat-num">58</div><div class="stat-delta delta-up"><i class="ti ti-arrow-up" style="font-size:11px" aria-hidden="true"></i> +8 this week</div></div>
+          <div class="stat-card"><div class="stat-lbl">Onboarding</div><div class="stat-num">7</div><div class="stat-delta" style="color:var(--color-text-secondary)">In progress</div></div>
+          <div class="stat-card"><div class="stat-lbl">MRR</div><div class="stat-num">$31.4k</div><div class="stat-delta delta-up"><i class="ti ti-arrow-up" style="font-size:11px" aria-hidden="true"></i> +9.2%</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent activity</div></div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div class="step-row"><div class="notify-dot"></div><div style="flex:1;font-size:13px"><span style="font-weight:500">Metro Plumbing Co.</span> completed onboarding</div><div style="font-size:11px;color:var(--color-text-tertiary)">2h ago</div></div>
+              <div class="step-row"><div class="notify-dot" style="background:#185FA5"></div><div style="flex:1;font-size:13px"><span style="font-weight:500">Quick Fix Electric</span> moved to active</div><div style="font-size:11px;color:var(--color-text-tertiary)">5h ago</div></div>
+              <div class="step-row"><div class="notify-dot" style="background:#639922"></div><div style="flex:1;font-size:13px"><span style="font-weight:500">3 leads uploaded</span> via CSV by J. Morris</div><div style="font-size:11px;color:var(--color-text-tertiary)">Yesterday</div></div>
+              <div class="step-row"><div class="notify-dot" style="background:#BA7517"></div><div style="flex:1;font-size:13px"><span style="font-weight:500">HVAC Pros LLC</span> needs contract signed</div><div style="font-size:11px;color:var(--color-text-tertiary)">Yesterday</div></div>
+              <div class="step-row"><div class="notify-dot" style="background:#888780"></div><div style="flex:1;font-size:13px"><span style="font-weight:500">Sarah Chen</span> added as team member</div><div style="font-size:11px;color:var(--color-text-tertiary)">2d ago</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Onboarding pipeline</div></div>
+            <div class="funnel">
+              <div class="funnel-row"><div class="funnel-label">Lead</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:#B5D4F4"><span class="funnel-count" style="color:#0C447C">58</span></div></div></div>
+              <div class="funnel-row"><div class="funnel-label">Contacted</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:72%;background:#85B7EB"><span class="funnel-count" style="color:#042C53">42</span></div></div></div>
+              <div class="funnel-row"><div class="funnel-label">Demo</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:48%;background:#378ADD"><span class="funnel-count" style="color:#042C53">28</span></div></div></div>
+              <div class="funnel-row"><div class="funnel-label">Contract</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:24%;background:#185FA5"><span class="funnel-count" style="color:white">14</span></div></div></div>
+              <div class="funnel-row"><div class="funnel-label">Active</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:14%;background:#0C447C"><span class="funnel-count" style="color:white">8</span></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Clients needing attention</div><button class="btn btn-sm" onclick="showPage('clients',document.querySelector('[onclick*=clients]'))">View all</button></div>
+          <div style="overflow-x:auto"><table class="tbl" style="table-layout:fixed">
+            <colgroup><col style="width:28%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+            <thead><tr><th>Business</th><th>Assigned to</th><th>Stage</th><th>Last contact</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><span style="font-weight:500">HVAC Pros LLC</span></td><td>J. Morris</td><td><span class="badge b-amber">Contract</span></td><td>3d ago</td><td><button class="btn btn-sm">Follow up</button></td></tr>
+              <tr><td><span style="font-weight:500">Atlanta Drains</span></td><td>S. Chen</td><td><span class="badge b-blue">Demo</span></td><td>5d ago</td><td><button class="btn btn-sm">Follow up</button></td></tr>
+              <tr><td><span style="font-weight:500">Bright Spark Electric</span></td><td>Unassigned</td><td><span class="badge b-gray">Contacted</span></td><td>8d ago</td><td><button class="btn btn-sm btn-primary">Assign</button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div id="page-metrics" class="page">
+        <div class="pg-header"><div><div class="pg-title">Metrics</div><div class="pg-sub">All businesses · Last 30 days</div></div>
+          <select class="form-input" style="width:auto;font-size:13px">
+            <option>Last 30 days</option><option>Last 90 days</option><option>This year</option>
+          </select>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-lbl">Total revenue</div><div class="stat-num">$94.2k</div><div class="stat-delta delta-up">+14.3% vs prior</div></div>
+          <div class="stat-card"><div class="stat-lbl">Avg. onboard time</div><div class="stat-num">6.2d</div><div class="stat-delta delta-up">-1.4d faster</div></div>
+          <div class="stat-card"><div class="stat-lbl">Lead → client rate</div><div class="stat-num">34%</div><div class="stat-delta delta-up">+4 pts</div></div>
+          <div class="stat-card"><div class="stat-lbl">Churn</div><div class="stat-num">2.1%</div><div class="stat-delta delta-up">-0.3 pts</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Revenue by business</div></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>TradeNow Atlanta</span><span style="font-weight:500">$31.4k</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>TradeNow Charlotte</span><span style="font-weight:500">$27.8k</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%;background:#378ADD"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>TradeNow Nashville</span><span style="font-weight:500">$21.1k</span></div><div class="prog-bar"><div class="prog-fill" style="width:67%;background:#5DCAA5"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>TradeNow Birmingham</span><span style="font-weight:500">$13.9k</span></div><div class="prog-bar"><div class="prog-fill" style="width:44%;background:#EF9F27"></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Team performance</div></div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div class="team-row">
+                <div class="avatar" style="background:#dbeafe;color:#1e40af">JM</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500">J. Morris</div><div style="font-size:11px;color:var(--color-text-secondary)">18 clients · 4 onboarding</div></div>
+                <span class="badge b-green">Top</span>
+              </div>
+              <div class="team-row">
+                <div class="avatar" style="background:#dcfce7;color:#15803d">SC</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500">S. Chen</div><div style="font-size:11px;color:var(--color-text-secondary)">14 clients · 2 onboarding</div></div>
+                <span class="badge b-blue">Active</span>
+              </div>
+              <div class="team-row">
+                <div class="avatar" style="background:#fef9c3;color:#92400e">RP</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500">R. Patel</div><div style="font-size:11px;color:var(--color-text-secondary)">11 clients · 1 onboarding</div></div>
+                <span class="badge b-blue">Active</span>
+              </div>
+              <div class="team-row">
+                <div class="avatar" style="background:#ede9fe;color:#5b21b6">KL</div>
+                <div style="flex:1"><div style="font-size:13px;font-weight:500">K. Lewis</div><div style="font-size:11px;color:var(--color-text-secondary)">6 clients · 0 onboarding</div></div>
+                <span class="badge b-gray">New</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-clients" class="page">
+        <div class="pg-header">
+          <div><div class="pg-title">All clients</div><div class="pg-sub">124 active across 4 businesses</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="showPage('onboard',document.querySelector('[onclick*=onboard]'))"><i class="ti ti-plus" aria-hidden="true"></i> Add client</button>
+            <button class="btn btn-sm btn-primary"><i class="ti ti-download" aria-hidden="true"></i> Export CSV</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="search-bar"><i class="ti ti-search" style="font-size:14px;color:var(--color-text-tertiary)" aria-hidden="true"></i><input type="text" placeholder="Search clients..." id="client-search" oninput="filterClients()"></div>
+          <select class="form-input" style="font-size:13px;width:auto" id="biz-filter" onchange="filterClients()">
+            <option value="">All businesses</option>
+            <option>TradeNow Atlanta</option>
+            <option>TradeNow Charlotte</option>
+            <option>TradeNow Nashville</option>
+          </select>
+          <select class="form-input" style="font-size:13px;width:auto" id="status-filter" onchange="filterClients()">
+            <option value="">All statuses</option>
+            <option>Active</option><option>Onboarding</option><option>Paused</option>
+          </select>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="overflow-x:auto">
+            <table class="tbl" id="client-table" style="table-layout:fixed">
+              <colgroup><col style="width:22%"><col style="width:16%"><col style="width:16%"><col style="width:14%"><col style="width:16%"><col style="width:16%"></colgroup>
+              <thead><tr><th>Business name</th><th>Contact</th><th>Market</th><th>Status</th><th>Assigned</th><th>Joined</th></tr></thead>
+              <tbody id="client-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-onboard" class="page">
+        <div class="pg-header"><div><div class="pg-title">Onboard a client</div><div class="pg-sub">Add a new business to TradeNow</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:start">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Onboarding checklist</div></div>
+            <div style="display:flex;flex-direction:column">
+              <div class="step-row"><div class="step-num step-done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div><div style="flex:1;font-size:13px">Business info collected</div><span class="badge b-green">Done</span></div>
+              <div class="step-row"><div class="step-num step-done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div><div style="flex:1;font-size:13px">License verification</div><span class="badge b-green">Done</span></div>
+              <div class="step-row"><div class="step-num" style="background:#E6F1FB;color:#0C447C">3</div><div style="flex:1;font-size:13px">Contract signed</div><span class="badge b-amber">Pending</span></div>
+              <div class="step-row"><div class="step-num">4</div><div style="flex:1;font-size:13px">Profile published</div><span class="badge b-gray">Waiting</span></div>
+              <div class="step-row"><div class="step-num">5</div><div style="flex:1;font-size:13px">First job booked</div><span class="badge b-gray">Waiting</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">New client entry</div>
+              <select class="form-input" style="font-size:12px;width:auto">
+                <option>TradeNow Atlanta</option><option>TradeNow Charlotte</option><option>TradeNow Nashville</option><option>TradeNow Birmingham</option>
+              </select>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Business name</label><input class="form-input" type="text" placeholder="e.g. Metro Plumbing Co."></div>
+              <div class="form-group"><label class="form-label">Trade type</label><select class="form-input"><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>General</option><option>Carpentry</option></select></div>
+              <div class="form-group"><label class="form-label">Owner name</label><input class="form-input" type="text" placeholder="Full name"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" placeholder="(404) 555-0000"></div>
+              <div class="form-group" style="grid-column:span 2"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="owner@business.com"></div>
+              <div class="form-group"><label class="form-label">License #</label><input class="form-input" type="text" placeholder="License number"></div>
+              <div class="form-group"><label class="form-label">Assign to</label><select class="form-input"><option>J. Morris</option><option>S. Chen</option><option>R. Patel</option><option>K. Lewis</option></select></div>
+              <div class="form-group" style="grid-column:span 2"><label class="form-label">Notes</label><textarea class="form-input" rows="2" placeholder="Any relevant context..."></textarea></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary" style="flex:1" onclick="handleAddClient()"><i class="ti ti-user-plus" aria-hidden="true"></i> Save & start onboarding</button>
+              <button class="btn">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-leads" class="page">
+        <div class="pg-header"><div><div class="pg-title">Leads</div><div class="pg-sub">Pipeline of potential clients</div></div></div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="split-tabs" style="padding:0 16px">
+            <div class="split-tab active" onclick="switchSplit('leads-list',this)"><i class="ti ti-list" style="font-size:14px" aria-hidden="true"></i> Lead list</div>
+            <div class="split-tab" onclick="switchSplit('leads-add',this)"><i class="ti ti-plus" style="font-size:14px" aria-hidden="true"></i> Add lead</div>
+            <div class="split-tab" onclick="switchSplit('leads-upload',this)"><i class="ti ti-upload" style="font-size:14px" aria-hidden="true"></i> Upload CSV</div>
+          </div>
+          <div id="leads-list" class="split-body active" style="padding:0">
+            <div style="padding:10px 12px;display:flex;gap:8px;border-bottom:0.5px solid var(--color-border-tertiary)">
+              <div class="search-bar"><i class="ti ti-search" style="font-size:14px;color:var(--color-text-tertiary)" aria-hidden="true"></i><input type="text" placeholder="Search leads..." id="lead-search" oninput="filterLeads()"></div>
+              <select class="form-input" style="font-size:13px;width:auto" id="lead-stage" onchange="filterLeads()"><option value="">All stages</option><option>New</option><option>Contacted</option><option>Demo</option><option>Contract</option></select>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl" style="table-layout:fixed">
+                <colgroup><col style="width:22%"><col style="width:14%"><col style="width:16%"><col style="width:14%"><col style="width:16%"><col style="width:18%"></colgroup>
+                <thead><tr><th>Business</th><th>Trade</th><th>Market</th><th>Stage</th><th>Assigned</th><th>Actions</th></tr></thead>
+                <tbody id="lead-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="leads-add" class="split-body" style="padding:16px">
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Business name</label><input class="form-input" type="text" placeholder="Company name" id="new-lead-name"></div>
+              <div class="form-group"><label class="form-label">Trade type</label><select class="form-input" id="new-lead-trade"><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>General</option></select></div>
+              <div class="form-group"><label class="form-label">Contact name</label><input class="form-input" type="text" placeholder="Full name" id="new-lead-contact"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" placeholder="(404) 555-0000" id="new-lead-phone"></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="email@co.com" id="new-lead-email"></div>
+              <div class="form-group"><label class="form-label">Market</label><select class="form-input" id="new-lead-market"><option>Atlanta</option><option>Charlotte</option><option>Nashville</option><option>Birmingham</option></select></div>
+              <div class="form-group"><label class="form-label">Assign to</label><select class="form-input" id="new-lead-assign"><option>J. Morris</option><option>S. Chen</option><option>R. Patel</option><option>K. Lewis</option></select></div>
+              <div class="form-group"><label class="form-label">Source</label><select class="form-input"><option>Referral</option><option>Cold outreach</option><option>Inbound</option><option>Event</option></select></div>
+              <div class="form-group" style="grid-column:span 2"><label class="form-label">Notes</label><textarea class="form-input" rows="2" placeholder="Lead context..."></textarea></div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:12px" onclick="addLead()"><i class="ti ti-plus" aria-hidden="true"></i> Add to pipeline</button>
+          </div>
+          <div id="leads-upload" class="split-body" style="padding:16px">
+            <div class="upload-zone" onclick="handleUpload()">
+              <div><i class="ti ti-upload" style="font-size:28px;color:var(--color-text-tertiary)" aria-hidden="true"></i></div>
+              <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin:8px 0 4px">Drop CSV file here or click to browse</div>
+              <div style="font-size:12px;color:var(--color-text-secondary)">Accepts .csv with columns: name, trade, contact, phone, email, market</div>
+              <input type="file" accept=".csv" id="csv-upload" style="display:none" onchange="handleCSV(event)">
+            </div>
+            <div id="upload-preview" style="margin-top:12px"></div>
+            <div style="margin-top:14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px">
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px">CSV template columns</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <span class="badge b-gray">business_name</span><span class="badge b-gray">trade</span><span class="badge b-gray">contact_name</span><span class="badge b-gray">phone</span><span class="badge b-gray">email</span><span class="badge b-gray">market</span><span class="badge b-gray">source</span><span class="badge b-gray">notes</span>
+              </div>
+              <button class="btn btn-sm" style="margin-top:10px"><i class="ti ti-download" aria-hidden="true"></i> Download template</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-team" class="page">
+        <div class="pg-header"><div><div class="pg-title">Team members</div><div class="pg-sub">Manage access and roles</div></div>
+          <button class="btn btn-primary btn-sm"><i class="ti ti-plus" aria-hidden="true"></i> Invite member</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div class="team-row">
+              <div class="avatar" style="background:#dbeafe;color:#1e40af;width:36px;height:36px;font-size:13px">YO</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:500">You (Owner)</div><div style="font-size:12px;color:var(--color-text-secondary)">you@tradenow.com · All businesses</div></div>
+              <span class="badge b-blue">Admin</span>
+            </div>
+            <div class="team-row">
+              <div class="avatar" style="background:#dbeafe;color:#1e40af;width:36px;height:36px;font-size:13px">JM</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:500">J. Morris</div><div style="font-size:12px;color:var(--color-text-secondary)">j.morris@tradenow.com · Atlanta, Charlotte</div></div>
+              <div style="display:flex;gap:6px;align-items:center"><span class="badge b-teal">Manager</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div>
+            </div>
+            <div class="team-row">
+              <div class="avatar" style="background:#dcfce7;color:#15803d;width:36px;height:36px;font-size:13px">SC</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:500">S. Chen</div><div style="font-size:12px;color:var(--color-text-secondary)">s.chen@tradenow.com · Nashville</div></div>
+              <div style="display:flex;gap:6px;align-items:center"><span class="badge b-gray">Agent</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div>
+            </div>
+            <div class="team-row">
+              <div class="avatar" style="background:#fef9c3;color:#92400e;width:36px;height:36px;font-size:13px">RP</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:500">R. Patel</div><div style="font-size:12px;color:var(--color-text-secondary)">r.patel@tradenow.com · Birmingham</div></div>
+              <div style="display:flex;gap:6px;align-items:center"><span class="badge b-gray">Agent</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div>
+            </div>
+            <div class="team-row">
+              <div class="avatar" style="background:#ede9fe;color:#5b21b6;width:36px;height:36px;font-size:13px">KL</div>
+              <div style="flex:1"><div style="font-size:14px;font-weight:500">K. Lewis</div><div style="font-size:12px;color:var(--color-text-secondary)">k.lewis@tradenow.com · Atlanta</div></div>
+              <div style="display:flex;gap:6px;align-items:center"><span class="badge b-amber">Pending</span><button class="btn btn-sm"><i class="ti ti-trash" aria-hidden="true"></i></button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Role permissions</div></div>
+          <div style="overflow-x:auto"><table class="tbl" style="table-layout:fixed">
+            <colgroup><col style="width:35%"><col style="width:21%"><col style="width:21%"><col style="width:23%"></colgroup>
+            <thead><tr><th>Permission</th><th>Admin</th><th>Manager</th><th>Agent</th></tr></thead>
+            <tbody>
+              <tr><td>View all clients</td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-amber">Assigned only</span></td></tr>
+              <tr><td>Add / edit clients</td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-green">Yes</span></td></tr>
+              <tr><td>Upload leads CSV</td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-red">No</span></td></tr>
+              <tr><td>View metrics</td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-red">No</span></td></tr>
+              <tr><td>Manage team</td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-red">No</span></td><td><span class="badge b-red">No</span></td></tr>
+              <tr><td>Switch businesses</td><td><span class="badge b-green">Yes</span></td><td><span class="badge b-amber">Assigned only</span></td><td><span class="badge b-red">No</span></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div id="page-settings" class="page">
+        <div class="pg-header"><div><div class="pg-title">Settings</div><div class="pg-sub">Businesses and configuration</div></div>
+          <button class="btn btn-primary btn-sm"><i class="ti ti-plus" aria-hidden="true"></i> Add business</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Business accounts</div></div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div class="team-row"><div class="biz-dot" style="background:#185FA5;width:10px;height:10px;flex-shrink:0"></div><div style="flex:1"><div style="font-size:14px;font-weight:500">TradeNow Atlanta</div><div style="font-size:12px;color:var(--color-text-secondary)">124 clients · J. Morris, S. Chen</div></div><div style="display:flex;gap:6px"><span class="badge b-green">Active</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div></div>
+            <div class="team-row"><div class="biz-dot" style="background:#1D9E75;width:10px;height:10px;flex-shrink:0"></div><div style="flex:1"><div style="font-size:14px;font-weight:500">TradeNow Charlotte</div><div style="font-size:12px;color:var(--color-text-secondary)">98 clients · J. Morris</div></div><div style="display:flex;gap:6px"><span class="badge b-green">Active</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div></div>
+            <div class="team-row"><div class="biz-dot" style="background:#EF9F27;width:10px;height:10px;flex-shrink:0"></div><div style="flex:1"><div style="font-size:14px;font-weight:500">TradeNow Nashville</div><div style="font-size:12px;color:var(--color-text-secondary)">74 clients · S. Chen</div></div><div style="display:flex;gap:6px"><span class="badge b-green">Active</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div></div>
+            <div class="team-row"><div class="biz-dot" style="background:#D85A30;width:10px;height:10px;flex-shrink:0"></div><div style="flex:1"><div style="font-size:14px;font-weight:500">TradeNow Birmingham</div><div style="font-size:12px;color:var(--color-text-secondary)">41 clients · R. Patel</div></div><div style="display:flex;gap:6px"><span class="badge b-amber">Growing</span><button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const clients=[
+  {name:"Metro Plumbing Co.",contact:"Dan Torres",market:"Atlanta",status:"Active",assigned:"J. Morris",joined:"May 2026"},
+  {name:"Quick Fix Electric",contact:"Lisa Park",market:"Charlotte",status:"Active",assigned:"J. Morris",joined:"May 2026"},
+  {name:"HVAC Pros LLC",contact:"Greg Hall",market:"Atlanta",status:"Onboarding",assigned:"S. Chen",joined:"Jun 2026"},
+  {name:"Atlanta Drains",contact:"Maria Vega",market:"Atlanta",status:"Onboarding",assigned:"S. Chen",joined:"Jun 2026"},
+  {name:"Bright Spark Electric",contact:"Tom Webb",market:"Nashville",status:"Onboarding",assigned:"Unassigned",joined:"Jun 2026"},
+  {name:"Sunny HVAC",contact:"Amy Zhou",market:"Birmingham",status:"Active",assigned:"R. Patel",joined:"Apr 2026"},
+  {name:"City Carpentry",contact:"Frank Burns",market:"Charlotte",status:"Active",assigned:"J. Morris",joined:"Mar 2026"},
+  {name:"Peach State Pipes",contact:"Carol James",market:"Atlanta",status:"Paused",assigned:"K. Lewis",joined:"Feb 2026"},
+];
+const leads=[
+  {name:"Delta Drains",trade:"Plumbing",market:"Atlanta",stage:"New",assigned:"J. Morris"},
+  {name:"Volt Masters",trade:"Electrical",market:"Charlotte",stage:"Contacted",assigned:"S. Chen"},
+  {name:"Cool Air Inc.",trade:"HVAC",market:"Nashville",stage:"Demo",assigned:"R. Patel"},
+  {name:"Fix-It Fast",trade:"General",market:"Birmingham",stage:"Contract",assigned:"J. Morris"},
+  {name:"Pipe Dreams",trade:"Plumbing",market:"Atlanta",stage:"Contacted",assigned:"K. Lewis"},
+  {name:"Watt's Up Electric",trade:"Electrical",market:"Charlotte",stage:"New",assigned:"Unassigned"},
+];
+const stageBadge={New:"b-gray",Contacted:"b-blue",Demo:"b-amber",Contract:"b-teal",Active:"b-green",Onboarding:"b-blue",Paused:"b-red"};
+function renderClients(data){
+  const tb=document.getElementById("client-tbody");
+  tb.innerHTML=data.map(c=>`<tr><td><span style="font-weight:500">${c.name}</span></td><td>${c.contact}</td><td>${c.market}</td><td><span class="badge ${stageBadge[c.status]||'b-gray'}">${c.status}</span></td><td>${c.assigned}</td><td>${c.joined}</td></tr>`).join("");
+}
+function filterClients(){
+  const q=document.getElementById("client-search").value.toLowerCase();
+  const biz=document.getElementById("biz-filter").value;
+  const st=document.getElementById("status-filter").value;
+  renderClients(clients.filter(c=>(!q||c.name.toLowerCase().includes(q)||c.contact.toLowerCase().includes(q))&&(!biz||c.market===biz.replace("TradeNow ",""))&&(!st||c.status===st)));
+}
+function renderLeads(data){
+  const tb=document.getElementById("lead-tbody");
+  tb.innerHTML=data.map(l=>`<tr><td><span style="font-weight:500">${l.name}</span></td><td>${l.trade}</td><td>${l.market}</td><td><span class="badge ${stageBadge[l.stage]||'b-gray'}">${l.stage}</span></td><td>${l.assigned}</td><td><div style="display:flex;gap:4px"><button class="btn btn-sm">Edit</button><button class="btn btn-sm btn-primary" style="font-size:11px">Convert</button></div></td></tr>`).join("");
+}
+function filterLeads(){
+  const q=document.getElementById("lead-search").value.toLowerCase();
+  const st=document.getElementById("lead-stage").value;
+  renderLeads(leads.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!st||l.stage===st)));
+}
+function addLead(){
+  const n=document.getElementById("new-lead-name").value;
+  if(!n)return;
+  leads.unshift({name:n,trade:document.getElementById("new-lead-trade").value,market:document.getElementById("new-lead-market").value,stage:"New",assigned:document.getElementById("new-lead-assign").value});
+  switchSplit("leads-list",document.querySelector(".split-tab"));
+  filterLeads();
+}
+function handleAddClient(){showPage("clients",document.querySelector('[onclick*=clients]'));renderClients(clients);}
+function showPage(id,el){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  if(el)el.classList.add("active");
+  if(id==="clients")filterClients();
+  if(id==="leads")filterLeads();
+}
+function switchSplit(id,el){
+  document.querySelectorAll(".split-body").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".split-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(el)el.classList.add("active");
+}
+const bizList=[{n:"TradeNow Atlanta",c:"#185FA5"},{n:"TradeNow Charlotte",c:"#1D9E75"},{n:"TradeNow Nashville",c:"#EF9F27"},{n:"TradeNow Birmingham",c:"#D85A30"}];
+let bizIdx=0;
+function toggleBiz(){bizIdx=(bizIdx+1)%bizList.length;document.getElementById("biz-name").textContent=bizList[bizIdx].n;document.getElementById("biz-dot").style.background=bizList[bizIdx].c;}
+function handleUpload(){document.getElementById("csv-upload").click();}
+function handleCSV(e){
+  const f=e.target.files[0];if(!f)return;
+  const p=document.getElementById("upload-preview");
+  p.innerHTML=`<div class="card" style="padding:10px 14px"><div style="display:flex;align-items:center;gap:8px;font-size:13px"><i class="ti ti-file" style="font-size:16px;color:#185FA5" aria-hidden="true"></i><span style="font-weight:500">${f.name}</span><span style="color:var(--color-text-secondary)">${Math.round(f.size/1024)}KB</span></div><div style="font-size:12px;color:#27500A;margin-top:6px;background:#EAF3DE;padding:5px 8px;border-radius:var(--border-radius-md)"><i class="ti ti-check" aria-hidden="true"></i> File ready to import — click below to preview rows</div><button class="btn btn-primary btn-sm" style="margin-top:8px">Import leads</button></div>`;
+}
+renderClients(clients);
+renderLeads(leads);
+</script>
